@@ -1,0 +1,142 @@
+﻿
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class Ingresso
+{
+    public string NomeCliente { get; set; }
+    public string Filme { get; set; }
+    public int NumeroPoltrona { get; set; }
+    public double Valor { get; set; }
+    public bool MeiaEntrada { get; set; }
+}
+
+class Program
+{
+    static void Main()
+    {
+        List<Ingresso> ingressos = new List<Ingresso>();
+        int opcao;
+
+        do
+        {
+            Console.WriteLine("\n=== Sistema de Venda de Ingressos === ");
+            Console.WriteLine("\n=== Controle de Lista de Ingresso para Cinema ===");
+            Console.WriteLine("1 - Cadastrar o ingresso");
+            Console.WriteLine("2 - Listar os ingressos vendidos");
+            Console.WriteLine("3 - Buscar os ingressos por cliente");
+            Console.WriteLine("4 - Calcular o total arrecadado");
+            Console.WriteLine("5 - Sair");
+            Console.Write("Escolha uma opção: ");
+            opcao = int.Parse(Console.ReadLine());
+
+            switch (opcao)
+            {
+                case 1:
+                    CadastrarIngresso(ingressos);
+                    break;
+                case 2:
+                    ListarIngressos(ingressos);
+                    break;
+                case 3:
+                    BuscarPorCliente(ingressos);
+                    break;
+                case 4:
+                    CalcularTotal(ingressos);
+                    break;
+                case 5:
+                    Console.WriteLine("Encerrando o sistema...");
+                    break;
+                default:
+                    Console.WriteLine("Opção inválida!");
+                    break;
+            }
+
+        } while (opcao != 5);
+    }
+
+    static void CadastrarIngresso(List<Ingresso> ingressos)
+    {
+        Console.Write("Nome do cliente: ");
+        string nome = Console.ReadLine();
+
+        Console.Write("Nome do filme: ");
+        string filme = Console.ReadLine();
+
+        Console.Write("Número da poltrona: ");
+        int poltrona = int.Parse(Console.ReadLine());
+
+        bool jaVendida = ingressos.Any(i => i.Filme.Equals(filme, StringComparison.OrdinalIgnoreCase)
+                                         && i.NumeroPoltrona == poltrona);
+
+        if (jaVendida)
+        {
+            Console.WriteLine("Essa poltrona está vendida/ocupada para o filme informado!");
+            return;
+        }
+
+        Console.Write("Valor do ingresso: ");
+        double valor = double.Parse(Console.ReadLine());
+
+        Console.Write("É meia entrada? (s/n): ");
+        bool meia = Console.ReadLine().Trim().ToLower() == "s";
+
+        ingressos.Add(new Ingresso
+        {
+            NomeCliente = nome,
+            Filme = filme,
+            NumeroPoltrona = poltrona,
+            Valor = valor,
+            MeiaEntrada = meia
+        });
+
+        Console.WriteLine("Ingresso cadastrado com sucesso, parabéns!");
+    }
+
+    static void ListarIngressos(List<Ingresso> ingressos)
+    {
+        if (ingressos.Count == 0)
+        {
+            Console.WriteLine("Nenhum ingresso vendido.");
+            return;
+        }
+
+        Console.WriteLine("\n=== Ingressos Vendidos ===");
+        foreach (var i in ingressos)
+        {
+            Console.WriteLine($"Cliente: {i.NomeCliente}");
+            Console.WriteLine($"Filme: {i.Filme}");
+            Console.WriteLine($"Poltrona: {i.NumeroPoltrona}");
+            Console.WriteLine($"Valor: R$ {i.Valor:F2}");
+            Console.WriteLine($"Tipo: {(i.MeiaEntrada ? "Meia" : "Inteira")}");
+            Console.WriteLine("-----------------------------");
+        }
+    }
+
+    static void BuscarPorCliente(List<Ingresso> ingressos)
+    {
+        Console.Write("Digite o nome do cliente: ");
+        string nome = Console.ReadLine();
+
+        var encontrados = ingressos.Where(i => i.NomeCliente.Equals(nome, StringComparison.OrdinalIgnoreCase)).ToList();
+
+        if (encontrados.Count == 0)
+        {
+            Console.WriteLine("Nenhum ingresso encontrado para esse cliente.");
+            return;
+        }
+
+        Console.WriteLine($"\nIngressos de {nome}:");
+        foreach (var i in encontrados)
+        {
+            Console.WriteLine($"Filme: {i.Filme} | Poltrona: {i.NumeroPoltrona} | Valor: R$ {i.Valor:F2}");
+        }
+    }
+
+    static void CalcularTotal(List<Ingresso> ingressos)
+    {
+        double total = ingressos.Sum(i => i.Valor);
+        Console.WriteLine($"\nTotal arrecadado: R$ {total:F2}");
+    }
+}
